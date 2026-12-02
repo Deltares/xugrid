@@ -12,6 +12,8 @@ Unreleased
 Fixed
 ~~~~~
 
+- Fixed coincident Voronoi vertices and overlapping cells when an exterior
+  edge of the source grid is split by a hanging node.
 - The warning that numba is not installed is now given when a function that
   numba would accelerate is called, rather than on ``import xugrid``. Packages
   that do not use these functions no longer get the warning.

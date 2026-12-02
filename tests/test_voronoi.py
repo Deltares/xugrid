@@ -289,6 +289,22 @@ def test_projected_vertices_on_edge():
     assert voronoi_grid.n_face == 5
 
 
+@pytest.mark.parametrize("split", [0.25, 0.5])
+def test_split_exterior_edge(split):
+    # The left square has an extra vertex along its bottom edge. Its centroid
+    # projects onto the right segment or exactly onto their common endpoint.
+    nodes = np.array([[0, 0], [split, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]])
+    faces = np.array([[0, 1, 2, 5, 4], [2, 3, 6, 5, -1]])
+    grid = xu.Ugrid2d(*nodes.T, -1, faces)
+    dual = grid.tesselate_centroidal_voronoi()
+
+    assert (dual.area > 0).all()
+    assert np.isclose(dual.area.sum(), 2.0)
+    for face in dual.face_node_connectivity:
+        vertices = dual.node_coordinates[face[face != -1]]
+        assert len(np.unique(vertices, axis=0)) == len(vertices)
+
+
 def test_isolated_face():
     """
     The centroid of the left-most face should not be included.
