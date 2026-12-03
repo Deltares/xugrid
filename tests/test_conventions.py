@@ -7,8 +7,6 @@ import xarray as xr
 import xugrid
 from xugrid.ugrid import conventions as cv
 
-from . import requires_netCDF4
-
 
 def test_infer_xy_coords():
     def assign_node_coords(ds: xr.Dataset, name: str, stdname: str = None):
@@ -99,11 +97,48 @@ def test_get_dims_transposed():
     assert dimensions == expected
 
 
-@requires_netCDF4
+@pytest.fixture
+def elevation_dataset():
+    """One triangle with the topology and projected coordinates of elevation_nl."""
+    node = "mesh2d_nNodes"
+    face = "mesh2d_nFaces"
+    x_attrs = {"standard_name": "projection_x_coordinate"}
+    y_attrs = {"standard_name": "projection_y_coordinate"}
+    topology = {
+        "cf_role": "mesh_topology",
+        "topology_dimension": 2,
+        "node_dimension": node,
+        "node_coordinates": "mesh2d_node_x mesh2d_node_y",
+        "edge_dimension": "mesh2d_nEdges",
+        "edge_node_connectivity": "mesh2d_edge_nodes",
+        "face_dimension": face,
+        "face_node_connectivity": "mesh2d_face_nodes",
+        "max_face_nodes_dimension": "mesh2d_nMax_face_nodes",
+        "face_coordinates": "mesh2d_face_x mesh2d_face_y",
+    }
+    return xr.Dataset(
+        data_vars={
+            "mesh2d": ((), 0, topology),
+            "mesh2d_face_nodes": (
+                (face, "nmax_face"),
+                [[0, 1, 2]],
+                {"cf_role": "face_node_connectivity", "start_index": 0},
+            ),
+            "elevation": (face, [5.0]),
+        },
+        coords={
+            "mesh2d_node_x": (node, [0.0, 3.0, 0.0], x_attrs),
+            "mesh2d_node_y": (node, [0.0, 0.0, 3.0], y_attrs),
+            "mesh2d_face_x": (face, [1.0], x_attrs),
+            "mesh2d_face_y": (face, [1.0], y_attrs),
+        },
+    )
+
+
 class TestConventionsElevation:
     @pytest.fixture(autouse=True)
-    def setup(self):
-        self.ds = xugrid.data.elevation_nl(xarray=True)
+    def setup(self, elevation_dataset):
+        self.ds = elevation_dataset
         self.coordinates = {
             "mesh2d": {
                 "node_coordinates": (
@@ -133,35 +168,32 @@ class TestConventionsElevation:
         assert cv._get_topology(self.ds) == ["mesh2d"]
 
     def test_get_coordinates(self):
-        ds = xugrid.data.elevation_nl(xarray=True)
-        actual = cv._get_coordinates(ds, ["mesh2d"])
+        actual = cv._get_coordinates(self.ds, ["mesh2d"])
         assert actual == self.coordinates
 
-        ds = xugrid.data.elevation_nl(xarray=True)
+        ds = self.ds.copy()
         ds["mesh2d"].attrs["edge_coordinates"] = "mesh2d_edge_x mesh2d_edge_y"
         with pytest.warns(UserWarning):
             cv._get_coordinates(ds, ["mesh2d"])
 
-        ds = xugrid.data.elevation_nl(xarray=True)
         ds["mesh2d"].attrs["edge_coordinates"] = "mesh2d_edge_x"
         ds["mesh2d_edge_x"] = 0  # Put a dummy value in the dataset
         with pytest.raises(cv.UgridCoordinateError):
             cv._get_coordinates(ds, ["mesh2d"])
 
     def test_get_connectivity(self):
-        ds = xugrid.data.elevation_nl(xarray=True)
-        actual = cv._get_connectivity(ds, ["mesh2d"])
+        actual = cv._get_connectivity(self.ds, ["mesh2d"])
         assert actual == self.connectivity
 
     def test_get_dimensions(self):
-        ds = xugrid.data.elevation_nl(xarray=True)
+        ds = self.ds
         connectivity = cv._get_connectivity(ds, ["mesh2d"])
         coordinates = cv._get_coordinates(ds, ["mesh2d"])
         actual = cv._get_dimensions(ds, ["mesh2d"], connectivity, coordinates)
         assert actual == self.dimensions
 
     def test_get_dimensions__error(self):
-        ds = xugrid.data.elevation_nl(xarray=True)
+        ds = self.ds.copy()
         ds["mesh2d_face_nodes"] = ds["mesh2d_face_nodes"].isel(nmax_face=0, drop=True)
         connectivity = cv._get_connectivity(ds, ["mesh2d"])
         coordinates = cv._get_coordinates(ds, ["mesh2d"])
@@ -204,11 +236,10 @@ class TestConventionsElevation:
         assert ds_T.ugrid_roles.coordinates == self.coordinates
 
 
-@requires_netCDF4
 class TestCrsConventions:
     @pytest.fixture(autouse=True)
-    def setup(self):
-        self.ds = xugrid.data.elevation_nl(xarray=True)
+    def setup(self, elevation_dataset):
+        self.ds = elevation_dataset
         self.coordinates = {
             "mesh2d": {
                 "node_coordinates": (
