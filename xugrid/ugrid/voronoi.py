@@ -104,8 +104,12 @@ def _project_centroid_on_edge(
     V = b - a
     U = centroid_vertices - a
     # np.dot(U, V) doesn't do the desired thing here
-    projected_vertices = a + ((dot_product2d(U, V) / dot_product2d(V, V)) * V.T).T
-    return projected_vertices
+    fraction = dot_product2d(U, V) / dot_product2d(V, V)
+    # On a split boundary, the perpendicular can meet an adjacent edge or
+    # the shared endpoint. Keep each dual vertex inside its own edge.
+    interior = (fraction > X_EPSILON) & (fraction < 1.0 - X_EPSILON)
+    fraction = np.where(interior, fraction, 0.5)
+    return a + fraction[:, np.newaxis] * V
 
 
 def _filter_projections(
@@ -249,7 +253,8 @@ def exterior_topology(
       once.
     * Vertices of the intersection of (infinite) rays with the mesh exterior.
       These vertices are used twice; these intersections are the orthogonal
-      projection of the centroid of the face on its exterior edges.
+      projection of the centroid of the face on its exterior edges. If the
+      projection falls outside the edge or on an endpoint, use the edge midpoint.
     * Original vertices of the mesh exterior. These vertices are used once, and
       are always located in between the projected vertices.
 
