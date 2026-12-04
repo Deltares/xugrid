@@ -1187,6 +1187,20 @@ class TestUgrid2dSelection:
         assert np.allclose(actual[f"{NAME}_s"], [0.25, 0.75, 1.25, 1.75])
 
 
+def test_unsigned_face_node_connectivity():
+    triangles = np.array([[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]], dtype=np.uint32)
+    grid = xugrid.Ugrid2d(VERTICES[:, 0], VERTICES[:, 1], -1, triangles)
+    assert np.issubdtype(grid.face_node_connectivity.dtype, np.signedinteger)
+    assert np.array_equal(grid.face_node_connectivity, triangles)
+    actual = grid.topology_subset(np.array([2, 3]))
+    assert np.array_equal(actual.face_node_connectivity, [[0, 1, 3], [0, 3, 2]])
+
+    fill_value = np.iinfo(np.uint32).max
+    faces = np.where(FACES == -1, fill_value, FACES).astype(np.uint32)
+    grid = xugrid.Ugrid2d(VERTICES[:, 0], VERTICES[:, 1], fill_value, faces)
+    assert np.array_equal(grid.face_node_connectivity, FACES)
+
+
 def test_topology_subset():
     grid = grid2d()
     face_index = np.array([1])
