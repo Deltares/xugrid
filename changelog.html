@@ -740,6 +740,11 @@
 <li><p>The warning that numba is not installed is now given when a function that
 numba would accelerate is called, rather than on <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">xugrid</span></code>. Packages
 that do not use these functions no longer get the warning.</p></li>
+<li><p><a class="reference internal" href="api/xugrid.Ugrid2d.html#xugrid.Ugrid2d" title="xugrid.Ugrid2d"><code class="xref py py-class docutils literal notranslate"><span class="pre">xugrid.Ugrid2d</span></code></a> now converts an unsigned integer
+<code class="docutils literal notranslate"><span class="pre">face_node_connectivity</span></code> (e.g. the uint32 triangles of <code class="docutils literal notranslate"><span class="pre">mapbox_earcut</span></code>)
+to signed integers. Previously, methods such as
+<a class="reference internal" href="api/xugrid.Ugrid2d.topology_subset.html#xugrid.Ugrid2d.topology_subset" title="xugrid.Ugrid2d.topology_subset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">xugrid.Ugrid2d.topology_subset()</span></code></a> and <code class="xref py py-meth docutils literal notranslate"><span class="pre">xugrid.Ugrid2d.clip_box()</span></code>
+raised an <code class="docutils literal notranslate"><span class="pre">OverflowError</span></code> on the fill value of -1.</p></li>
 </ul>
 </section>
 </section>
