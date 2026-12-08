@@ -15,6 +15,11 @@ Fixed
 - The warning that numba is not installed is now given when a function that
   numba would accelerate is called, rather than on ``import xugrid``. Packages
   that do not use these functions no longer get the warning.
+- :class:`xugrid.Ugrid2d` now converts an unsigned integer
+  ``face_node_connectivity`` (e.g. the uint32 triangles of ``mapbox_earcut``)
+  to signed integers. Previously, methods such as
+  :meth:`xugrid.Ugrid2d.topology_subset` and :meth:`xugrid.Ugrid2d.clip_box`
+  raised an ``OverflowError`` on the fill value of -1.
 
 [0.15.3] 2026-04-20
 -------------------

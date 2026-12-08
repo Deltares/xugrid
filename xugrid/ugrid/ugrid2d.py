@@ -99,6 +99,10 @@ class Ugrid2d(AbstractUgrid):
             raise TypeError(
                 "face_node_connectivity should be an array of integers or a sparse matrix"
             )
+        # The fill value (-1) does not fit in an unsigned integer array, e.g.
+        # the uint32 triangles returned by mapbox_earcut.
+        if np.issubdtype(self.face_node_connectivity.dtype, np.unsignedinteger):
+            self.face_node_connectivity = self.face_node_connectivity.astype(IntDType)
 
         # Ensure the fill value is FILL_VALUE (-1) and the array is 0-based.
         if self.fill_value != -1 or self.start_index != 0:
