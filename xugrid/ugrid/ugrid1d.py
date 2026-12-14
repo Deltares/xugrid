@@ -662,6 +662,31 @@ class Ugrid1d(AbstractUgrid):
         else:
             return grid
 
+    def locate_bounding_box(
+        self, xmin: float, ymin: float, xmax: float, ymax: float
+    ) -> IntArray:
+        """
+        Find which edges are located in the bounding box. The centroids of the
+        edges are used.
+
+        Parameters
+        ----------
+        xmin: float,
+        ymin: float,
+        xmax: float,
+        ymax: float
+
+        Returns
+        -------
+        edge_index: ndarray of integers with shape ``(n_edge,)``
+        """
+        return np.nonzero(
+            (self.edge_x >= xmin)
+            & (self.edge_x < xmax)
+            & (self.edge_y >= ymin)
+            & (self.edge_y < ymax)
+        )[0]
+
     def clip_box(
         self,
         xmin: float,
@@ -669,7 +694,8 @@ class Ugrid1d(AbstractUgrid):
         xmax: float,
         ymax: float,
     ):
-        return self.sel(x=slice(xmin, xmax), y=slice(ymin, ymax))
+        edge_index = self.locate_bounding_box(xmin, ymin, xmax, ymax)
+        return self.topology_subset(edge_index)
 
     @property
     def celltree(self) -> "EdgeCellTree2d":
