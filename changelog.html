@@ -737,6 +737,9 @@
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">xugrid.Ugrid1d.clip_box()</span></code> now clips the network to the bounding box
+instead of raising a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. It selects the edges whose centroids fall
+inside the box, the same rule <code class="xref py py-meth docutils literal notranslate"><span class="pre">xugrid.Ugrid2d.clip_box()</span></code> uses for faces.</p></li>
 <li><p>The warning that numba is not installed is now given when a function that
 numba would accelerate is called, rather than on <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">xugrid</span></code>. Packages
 that do not use these functions no longer get the warning.</p></li>

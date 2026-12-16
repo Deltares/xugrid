@@ -12,6 +12,9 @@ Unreleased
 Fixed
 ~~~~~
 
+- :meth:`xugrid.Ugrid1d.clip_box` now clips the network to the bounding box
+  instead of raising a ``TypeError``. It selects the edges whose centroids fall
+  inside the box, the same rule :meth:`xugrid.Ugrid2d.clip_box` uses for faces.
 - The warning that numba is not installed is now given when a function that
   numba would accelerate is called, rather than on ``import xugrid``. Packages
   that do not use these functions no longer get the warning.
