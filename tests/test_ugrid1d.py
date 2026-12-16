@@ -143,6 +143,17 @@ def test_ugrid1d_optional_attributes():
     }
 
 
+def test_ugrid1d_clip_box():
+    grid = grid1d()
+    # The edge centroids are at (0.5, 0.5) and (1.5, 1.5).
+    actual = grid.clip_box(0.0, 0.0, 1.0, 1.0)
+    assert actual.n_edge == 1
+    assert np.array_equal(actual.edge_node_connectivity, [[0, 1]])
+    assert np.array_equal(actual.node_x, [0.0, 1.0])
+    # A box around the whole grid returns the grid itself.
+    assert grid.clip_box(*grid.bounds) is grid
+
+
 def test_ugrid1d_egde_bounds():
     grid = grid1d()
     expected = np.array(
