@@ -1917,3 +1917,15 @@ def test_locate_nearest():
     assert np.array_equal(grid.locate_nearest_node([[-10.0, 0.0]], 1.0), [-1])
     assert np.array_equal(grid.locate_nearest_edge([[-10.0, 0.0]], 1.0), [-1])
     assert np.array_equal(grid.locate_nearest_face([[-10.0, 0.0]], 1.0), [-1])
+
+
+def test_node_adjacency_with_unused_final_vertex():
+    grid = xugrid.Ugrid2d(
+        np.array([0.0, 1.0, 0.0, 2.0]),
+        np.array([0.0, 0.0, 1.0, 2.0]),
+        fill_value=-1,
+        face_node_connectivity=np.array([[0, 1, 2]]),
+    )
+    for matrix in (grid.node_node_connectivity, grid.directed_node_node_connectivity):
+        assert matrix.shape == (4, 4)
+        assert matrix.getrow(3).nnz == 0
