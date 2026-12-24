@@ -893,7 +893,7 @@ class AbstractUgrid(abc.ABC):
         """
         if self._node_node_connectivity is None:
             self._node_node_connectivity = connectivity.node_node_connectivity(
-                self.edge_node_connectivity
+                self.edge_node_connectivity, self.n_node
             )
         return self._node_node_connectivity
 
@@ -930,7 +930,9 @@ class AbstractUgrid(abc.ABC):
         -------
         connectivity: csr_matrix
         """
-        return connectivity.directed_node_node_connectivity(self.edge_node_connectivity)
+        return connectivity.directed_node_node_connectivity(
+            self.edge_node_connectivity, self.n_node
+        )
 
     @property
     def directed_edge_edge_connectivity(self) -> csr_matrix:

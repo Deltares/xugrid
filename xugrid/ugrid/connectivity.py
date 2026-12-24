@@ -508,18 +508,21 @@ def face_face_connectivity(
 
 
 def directed_node_node_connectivity(
-    edge_node_connectivity: IntArray,
+    edge_node_connectivity: IntArray, n_node: int | None = None
 ) -> sparse.csr_matrix:
     i = edge_node_connectivity[:, 0]
     j = edge_node_connectivity[:, 1]
     edge_index = np.arange(len(edge_node_connectivity))
     coo_content = (edge_index, (i, j))
-    n = max(i.max(), j.max()) + 1
-    coo_matrix = sparse.coo_matrix(coo_content, shape=(n, n))
+    if n_node is None:
+        n_node = max(i.max(), j.max()) + 1
+    coo_matrix = sparse.coo_matrix(coo_content, shape=(n_node, n_node))
     return coo_matrix.tocsr()
 
 
-def node_node_connectivity(edge_node_connectivity: IntArray) -> sparse.csr_matrix:
+def node_node_connectivity(
+    edge_node_connectivity: IntArray, n_node: int | None = None
+) -> sparse.csr_matrix:
     i = edge_node_connectivity[:, 0]
     j = edge_node_connectivity[:, 1]
     edge_index = np.arange(len(edge_node_connectivity))
@@ -527,7 +530,8 @@ def node_node_connectivity(edge_node_connectivity: IntArray) -> sparse.csr_matri
     ji = np.concatenate([j, i])
     edge_index = np.concatenate([edge_index, edge_index])
     coo_content = (edge_index, (ij, ji))
-    coo_matrix = sparse.coo_matrix(coo_content)
+    shape = None if n_node is None else (n_node, n_node)
+    coo_matrix = sparse.coo_matrix(coo_content, shape=shape)
     return coo_matrix.tocsr()
 
 

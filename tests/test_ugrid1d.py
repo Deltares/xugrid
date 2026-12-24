@@ -59,6 +59,32 @@ def test_ugrid1d_init():
     assert grid.node_y.flags["C_CONTIGUOUS"]
 
 
+@pytest.mark.parametrize("edges", [[[0, 1]], []])
+def test_node_adjacency_includes_isolated_nodes(edges):
+    grid = xugrid.Ugrid1d(
+        np.arange(3, dtype=float),
+        np.zeros(3),
+        fill_value=-1,
+        edge_node_connectivity=np.array(edges, dtype=int).reshape(-1, 2),
+    )
+    for matrix in (grid.node_node_connectivity, grid.directed_node_node_connectivity):
+        assert matrix.shape == (3, 3)
+        assert matrix.getrow(2).nnz == 0
+    np.testing.assert_array_equal(np.sort(grid.topological_sort_by_dfs()), [0, 1, 2])
+
+
+def test_interpolate_na_with_isolated_node():
+    grid = xugrid.Ugrid1d(
+        np.arange(3, dtype=float),
+        np.zeros(3),
+        fill_value=-1,
+        edge_node_connectivity=np.array([[0, 1]]),
+    )
+    values = xr.DataArray([1.0, np.nan, 3.0], dims=[grid.node_dimension])
+    result = xugrid.UgridDataArray(values, grid).ugrid.interpolate_na()
+    np.testing.assert_array_equal(result.values, [1.0, 1.0, 3.0])
+
+
 def test_safe_attrs():
     # .attrs should return a copy
     grid = grid1d()
