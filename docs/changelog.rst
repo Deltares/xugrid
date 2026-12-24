@@ -12,6 +12,8 @@ Unreleased
 Fixed
 ~~~~~
 
+- :attr:`xugrid.Ugrid1d.edge_edge_connectivity` now includes a row and column
+  for every edge, even when the last edge or every edge has no neighbors.
 - :meth:`xugrid.Ugrid1d.clip_box` now clips the network to the bounding box
   instead of raising a ``TypeError``. It selects the edges whose centroids fall
   inside the box, the same rule :meth:`xugrid.Ugrid2d.clip_box` uses for faces.

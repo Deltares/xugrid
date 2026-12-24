@@ -547,7 +547,7 @@ def edge_edge_connectivity(
     is_connection = i != j
     data = np.repeat(node_index, n_connection)
     coo_content = (data[is_connection], (i[is_connection], j[is_connection]))
-    coo_matrix = sparse.coo_matrix(coo_content)
+    coo_matrix = sparse.coo_matrix(coo_content, shape=(n_edge, n_edge))
     return coo_matrix.tocsr()
 
 

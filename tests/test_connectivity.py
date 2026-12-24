@@ -563,6 +563,22 @@ class TestEdgeConnectivity:
         # Test through which node the connection is formed.
         assert np.array_equal(coo.data, [1, 1, 2, 2, 2, 2, 2, 2])
 
+    @pytest.mark.parametrize(
+        "edge_nodes, indptr, indices",
+        [
+            ([[0, 1], [2, 3]], [0, 0, 0], []),
+            ([[0, 1], [1, 2], [3, 4]], [0, 1, 2, 2], [1, 0]),
+        ],
+    )
+    def test_edge_edge_connectivity_isolated_edges(self, edge_nodes, indptr, indices):
+        edge_nodes = np.array(edge_nodes)
+        matrix = connectivity.edge_edge_connectivity(
+            edge_nodes, connectivity.invert_dense_to_sparse(edge_nodes)
+        )
+        assert matrix.shape == (len(edge_nodes), len(edge_nodes))
+        np.testing.assert_array_equal(matrix.indptr, indptr)
+        np.testing.assert_array_equal(matrix.indices, indices)
+
     def test_direct_edge_edge_connectivity_simple(self):
         csr = connectivity.directed_edge_edge_connectivity(
             self.simple_edge_node_connectivity, self.simple_node_edge_connectivity
