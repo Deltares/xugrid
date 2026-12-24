@@ -878,6 +878,32 @@ def test_ugrid1d_refine_by_vertices():
     ):
         grid.refine_by_vertices(vertices_wrong)
 
+    # Test if error upon trying to insert the same vertex more than once
+    vertices_duplicate = np.array(
+        [
+            [7.5, 5.0],
+            [12.5, 2.5],
+            [7.5, 5.0],
+        ]
+    )
+    with pytest.raises(
+        ValueError, match=r"The following vertices are duplicated:\n\[\[7\.5 5\. \]\]"
+    ):
+        grid.refine_by_vertices(vertices_duplicate)
+
+    # Vertices on an existing node are skipped, also if they are duplicated
+    vertices_on_node = np.array(
+        [
+            [5.0, 5.0],
+            [7.5, 5.0],
+            [5.0, 5.0],
+        ]
+    )
+    new, new_index = grid.refine_by_vertices(vertices_on_node, return_index=True)
+    assert new.n_node == grid.n_node + 1
+    assert new.n_edge == grid.n_edge + 1
+    np.testing.assert_equal(new_index, [5])
+
     # Test tolerance passed through correctly
     vertices[:, 0] += 0.01
     expected_edge_node_coordinates = np.array(
