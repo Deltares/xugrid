@@ -802,7 +802,8 @@ class Ugrid1d(AbstractUgrid):
         """
         Refine Ugrid1d with extra vertices to be inserted and returns new grid.
         Vertices need to be located on existing grid edges, if not, a ValueError
-        will be returned.
+        will be raised. A ValueError is also raised if the vertices to insert
+        contain duplicates. Vertices located on an existing node are skipped.
 
         Parameters
         ----------
@@ -861,6 +862,16 @@ class Ugrid1d(AbstractUgrid):
             combined, return_index=True, return_inverse=True, axis=0
         )
         index_to_vertices = index[inverse][self.n_node :]
+        # A vertex is duplicated if it first occurs earlier in vertices. Inserting
+        # it again would create an edge of zero length.
+        duplicated = (index_to_vertices >= self.n_node) & (
+            index_to_vertices != np.arange(self.n_node, len(combined))
+        )
+        if duplicated.any():
+            raise ValueError(
+                f"The following vertices are duplicated:\n{vertices[duplicated]}"
+            )
+
         not_duplicated = index_to_vertices >= self.n_node
         new_vertices = vertices[not_duplicated]
         edge_index = edge_index[not_duplicated]
