@@ -749,7 +749,7 @@ class Ugrid1d(AbstractUgrid):
         a, b = self.edge_node_connectivity.T
         not_self_loop = a != b
         edge_subset = self.edge_node_connectivity[not_self_loop]
-        valid = np.bincount(edge_subset.ravel()) > 0
+        valid = np.bincount(edge_subset.ravel(), minlength=self.n_node) > 0
         new_edges = connectivity.renumber(edge_subset)
         return Ugrid1d(
             node_x=self.node_x[valid],

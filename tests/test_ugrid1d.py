@@ -697,6 +697,30 @@ def test_remove_self_loops():
     assert np.array_equal(actual.edge_node_connectivity, [[0, 1], [1, 2]])
 
 
+def test_remove_self_loops_last_node():
+    # The last node is only connected to itself.
+    xy = np.array(
+        [
+            [0.0, 10.0],
+            [1.0, 11.0],
+            [2.0, 12.0],
+        ]
+    )
+    edges = np.array(
+        [
+            [0, 1],
+            [2, 2],
+        ]
+    )
+    grid = xugrid.Ugrid1d(*xy.T, -1, edges)
+    actual = grid.remove_self_loops()
+    assert actual.n_node == 2
+    assert actual.n_edge == 1
+    assert np.array_equal(actual.node_x, [0.0, 1.0])
+    assert np.array_equal(actual.node_y, [10.0, 11.0])
+    assert np.array_equal(actual.edge_node_connectivity, [[0, 1]])
+
+
 def test_get_connectivity_matrix():
     xy = np.array(
         [

@@ -23,6 +23,8 @@ Fixed
   to signed integers. Previously, methods such as
   :meth:`xugrid.Ugrid2d.topology_subset` and :meth:`xugrid.Ugrid2d.clip_box`
   raised an ``OverflowError`` on the fill value of -1.
+- :meth:`xugrid.Ugrid1d.remove_self_loops` no longer raises an ``IndexError``
+  when the last node of the grid is only connected to itself.
 
 [0.15.3] 2026-04-20
 -------------------
